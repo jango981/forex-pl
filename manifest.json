@@ -1,0 +1,9 @@
+{
+  "name": "Forex P/L — учёт по валютным парам",
+  "short_name": "Forex P/L",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "description": "Учёт прибыли и убытков по 20 валютным парам"
+}

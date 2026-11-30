@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Forex P/L — учёт сделок</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0b1220;--card:#151f30;--card2:#1b2940;--text:#f4f7fb;--muted:#9aabc2;--line:#2a3a52;--green:#35d49a;--red:#ff6b78;--blue:#6ea8ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101827,#0b1220 55%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(22px + env(safe-area-inset-bottom))}
+header{padding:20px 2px 14px}h1{font-size:25px;margin:0 0 5px;letter-spacing:-.5px}.sub{color:var(--muted);font-size:13px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 16px}.metric{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.metric small{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}.metric strong{font-size:22px;letter-spacing:-.5px}.positive{color:var(--green)}.negative{color:var(--red)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px}.panel h2{font-size:16px;margin:0 0 13px}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 6px}
+input,select{width:100%;border:1px solid var(--line);background:#0e1726;color:var(--text);border-radius:11px;padding:12px;font-size:16px;outline:none}
+input:focus,select:focus{border-color:var(--blue)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:12px;padding:13px 14px;font-weight:700;font-size:15px;cursor:pointer}
+.primary{background:var(--blue);color:#07101d;width:100%;margin-top:14px}.secondary{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.toolbar{display:flex;gap:8px;margin:10px 0 12px}.toolbar button{flex:1;font-size:13px;padding:11px 7px}
+.pairrow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#101a2a;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}.pair{font-weight:700}.pairrow small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.val{text-align:right;font-weight:700;white-space:nowrap}
+.history{display:grid;gap:8px}.trade{background:#101a2a;border:1px solid var(--line);border-radius:12px;padding:12px}.tradehead{display:flex;justify-content:space-between;gap:8px;font-weight:700}.tradeinfo{color:var(--muted);font-size:12px;margin-top:5px}.del{background:transparent;color:var(--muted);padding:2px 6px;font-size:20px}
+.empty{color:var(--muted);text-align:center;padding:18px 8px;font-size:13px}.foot{color:var(--muted);font-size:11px;text-align:center;padding:10px 4px}
+</style>
+</head>
+<body>
+<header><h1>Forex P/L</h1><div class="sub">Учёт доходов и убытков по валютным парам</div></header>
+<div class="summary"><div class="metric"><small>Общий результат</small><strong id="total">$0.00</strong></div><div class="metric"><small>Записей</small><strong id="count">0</strong></div></div>
+<section class="panel">
+<h2>Добавить результат</h2>
+<label for="pair">Валютная пара</label><select id="pair"></select>
+<div class="row"><div><label for="kind">Тип</label><select id="kind"><option value="profit">Прибыль</option><option value="loss">Убыток</option></select></div><div><label for="amount">Сумма, USD</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Например, 25.50"></div></div>
+<label for="date">Дата</label><input id="date" type="date">
+<label for="note">Комментарий (необязательно)</label><input id="note" maxlength="120" placeholder="Например: сделка по стратегии">
+<button class="primary" id="add">Сохранить запись</button>
+</section>
+<section class="panel"><h2>Результат по парам</h2><label for="filter">Показать</label><select id="filter"><option value="all">Все 20 пар</option></select><div id="pairlist" style="margin-top:12px"></div></section>
+<section class="panel"><h2>История</h2><div class="toolbar"><button class="secondary" id="export">Экспорт CSV</button><button class="secondary" id="clear">Очистить всё</button></div><div id="history" class="history"></div></section>
+<div class="foot">Данные хранятся на этом устройстве в браузере. Регулярно экспортируйте резервную копию CSV.</div>
+<script>
+const PAIRS=["EUR/CHF","EUR/USD","EUR/JPY","EUR/GBP","EUR/CAD","EUR/AUD","GBP/CHF","GBP/USD","GBP/JPY","GBP/CAD","AUD/CHF","AUD/USD","AUD/JPY","AUD/CAD","CAD/CHF","CAD/JPY","USD/CHF","USD/JPY","USD/CAD","CHF/JPY"];
+const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n);
+const now=new Date();$("date").value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+PAIRS.forEach(p=>{let o=document.createElement("option");o.value=p;o.textContent=p;$("pair").append(o);$("filter").append(o.cloneNode(true))});
+let trades=[];try{trades=JSON.parse(localStorage.getItem("forex_pair_pl")||"[]")}catch(e){trades=[]}
+function save(){localStorage.setItem("forex_pair_pl",JSON.stringify(trades));render()}
+function net(t){return (t.kind==="loss"?-1:1)*Number(t.amount)}
+function totals(){let map={};PAIRS.forEach(p=>map[p]=0);trades.forEach(t=>map[t.pair]=(map[t.pair]||0)+net(t));return map}
+function render(){let total=trades.reduce((s,t)=>s+net(t),0);$("total").textContent=money(total);$("total").className=total>=0?"positive":"negative";$("count").textContent=trades.length;
+let sums=totals(),f=$("filter").value,pairs=PAIRS.filter(p=>f==="all"||p===f);
+$("pairlist").innerHTML=pairs.map(p=>`<div class="pairrow"><div><div class="pair">${p}</div><small>${trades.filter(t=>t.pair===p).length} записей</small></div><div class="val ${sums[p]>=0?"positive":"negative"}">${money(sums[p])}</div></div>`).join("");
+let list=trades.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).filter(t=>f==="all"||t.pair===f);
+$("history").innerHTML=list.length?list.map(t=>`<div class="trade"><div class="tradehead"><span>${t.pair} · ${t.kind==="profit"?"Прибыль":"Убыток"}</span><span class="${net(t)>=0?"positive":"negative"}">${money(net(t))} <button class="del" aria-label="Удалить" data-id="${t.id}">×</button></span></div><div class="tradeinfo">${t.date}${t.note?` · ${esc(t.note)}`:""}</div></div>`).join(""):`<div class="empty">Пока нет записей. Добавьте первую сделку.</div>`}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("add").addEventListener("click",()=>{let amount=Number($("amount").value);if(!Number.isFinite(amount)||amount<=0){alert("Укажите сумму больше нуля.");return}if(!$("date").value){alert("Укажите дату.");return}
+trades.push({id:Date.now(),pair:$("pair").value,kind:$("kind").value,amount:Math.round(amount*100)/100,date:$("date").value,note:$("note").value.trim()});$("amount").value="";$("note").value="";save()});
+$("filter").addEventListener("change",render);
+$("history").addEventListener("click",e=>{let b=e.target.closest("[data-id]");if(!b)return;if(confirm("Удалить эту запись?")){trades=trades.filter(t=>t.id!==Number(b.dataset.id));save()}});
+$("clear").addEventListener("click",()=>{if(confirm("Удалить все записи? Это действие нельзя отменить.")){trades=[];save()}});
+$("export").addEventListener("click",()=>{let rows=[["Дата","Пара","Тип","Сумма USD","Результат USD","Комментарий"],...trades.map(t=>[t.date,t.pair,t.kind==="profit"?"Прибыль":"Убыток",t.amount,net(t).toFixed(2),t.note||""])];
+let csv="\ufeff"+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")).join("\r\n"),blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="forex_pl_"+$("date").value+".csv";a.click();URL.revokeObjectURL(url)});
+render();if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script></body></html>
