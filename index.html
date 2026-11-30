@@ -1,63 +1,90 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101827">
-<title>Forex P/L — учёт сделок</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827"><title>Forex P/L — система сигналов</title>
 <link rel="manifest" href="manifest.json">
 <style>
-:root{--bg:#0b1220;--card:#151f30;--card2:#1b2940;--text:#f4f7fb;--muted:#9aabc2;--line:#2a3a52;--green:#35d49a;--red:#ff6b78;--blue:#6ea8ff}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101827,#0b1220 55%);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(22px + env(safe-area-inset-bottom))}
-header{padding:20px 2px 14px}h1{font-size:25px;margin:0 0 5px;letter-spacing:-.5px}.sub{color:var(--muted);font-size:13px}
-.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 16px}.metric{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.metric small{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}.metric strong{font-size:22px;letter-spacing:-.5px}.positive{color:var(--green)}.negative{color:var(--red)}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px}.panel h2{font-size:16px;margin:0 0 13px}
-label{display:block;color:var(--muted);font-size:12px;margin:10px 0 6px}
-input,select{width:100%;border:1px solid var(--line);background:#0e1726;color:var(--text);border-radius:11px;padding:12px;font-size:16px;outline:none}
-input:focus,select:focus{border-color:var(--blue)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{border:0;border-radius:12px;padding:13px 14px;font-weight:700;font-size:15px;cursor:pointer}
-.primary{background:var(--blue);color:#07101d;width:100%;margin-top:14px}.secondary{background:var(--card2);color:var(--text);border:1px solid var(--line)}
-.toolbar{display:flex;gap:8px;margin:10px 0 12px}.toolbar button{flex:1;font-size:13px;padding:11px 7px}
-.pairrow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#101a2a;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}.pair{font-weight:700}.pairrow small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.val{text-align:right;font-weight:700;white-space:nowrap}
-.history{display:grid;gap:8px}.trade{background:#101a2a;border:1px solid var(--line);border-radius:12px;padding:12px}.tradehead{display:flex;justify-content:space-between;gap:8px;font-weight:700}.tradeinfo{color:var(--muted);font-size:12px;margin-top:5px}.del{background:transparent;color:var(--muted);padding:2px 6px;font-size:20px}
-.empty{color:var(--muted);text-align:center;padding:18px 8px;font-size:13px}.foot{color:var(--muted);font-size:11px;text-align:center;padding:10px 4px}
-</style>
-</head>
-<body>
-<header><h1>Forex P/L</h1><div class="sub">Учёт доходов и убытков по валютным парам</div></header>
-<div class="summary"><div class="metric"><small>Общий результат</small><strong id="total">$0.00</strong></div><div class="metric"><small>Записей</small><strong id="count">0</strong></div></div>
-<section class="panel">
-<h2>Добавить результат</h2>
-<label for="pair">Валютная пара</label><select id="pair"></select>
-<div class="row"><div><label for="kind">Тип</label><select id="kind"><option value="profit">Прибыль</option><option value="loss">Убыток</option></select></div><div><label for="amount">Сумма, USD</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Например, 25.50"></div></div>
-<label for="date">Дата</label><input id="date" type="date">
-<label for="note">Комментарий (необязательно)</label><input id="note" maxlength="120" placeholder="Например: сделка по стратегии">
-<button class="primary" id="add">Сохранить запись</button>
+:root{--bg:#0b1220;--card:#151f30;--card2:#1b2940;--text:#f4f7fb;--muted:#9aabc2;--line:#2a3a52;--green:#35d49a;--red:#ff6b78;--blue:#6ea8ff;--yellow:#f5c76b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101827,#0b1220 55%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 12px calc(24px + env(safe-area-inset-bottom));max-width:900px;margin:auto}
+header{padding:18px 2px 12px}h1{font-size:25px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;line-height:1.45}.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0 14px}.metric{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}.metric strong{font-size:21px}.positive{color:var(--green)}.negative{color:var(--red)}.warn{color:var(--yellow)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:14px;margin-bottom:12px}.panel h2{font-size:16px;margin:0 0 12px}.panel h3{font-size:14px;margin:12px 0 8px}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}input,select{width:100%;border:1px solid var(--line);background:#0e1726;color:var(--text);border-radius:10px;padding:11px;font-size:16px;min-height:44px}input:focus,select:focus{border-color:var(--blue);outline:none}.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{border:0;border-radius:11px;padding:12px;font-weight:700;font-size:14px;cursor:pointer}.primary{background:var(--blue);color:#07101d;width:100%;margin-top:12px}.secondary{background:var(--card2);color:var(--text);border:1px solid var(--line)}.danger{background:#3a202d;color:#ffdce1;border:1px solid #60313d}.buttonrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.smallbtn{padding:8px 10px;font-size:12px}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.level{background:#101a2a;border:1px solid var(--line);border-radius:10px;padding:9px;text-align:center}.level b{display:block;font-size:13px}.level small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0 0}.notice{background:#202b3d;border:1px solid #354761;border-radius:10px;padding:10px;font-size:12px;line-height:1.45;color:#dce7f7;margin:9px 0}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px;min-width:540px}th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600}
+.pairrow,.trade,.coverrow{background:#101a2a;border:1px solid var(--line);border-radius:11px;padding:11px;margin:7px 0}.pairrow{display:flex;justify-content:space-between;gap:10px;align-items:center}.pair{font-weight:700}.meta{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}.right{text-align:right;white-space:nowrap;font-weight:700}.toolbar{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.toolbar button{flex:1;min-width:110px}.tradehead{display:flex;justify-content:space-between;gap:8px;font-weight:700}.empty{color:var(--muted);text-align:center;padding:15px 5px;font-size:13px}.foot{text-align:center;color:var(--muted);font-size:11px;padding:10px 3px;line-height:1.5}
+@media(min-width:650px){.summary{grid-template-columns:repeat(4,1fr)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.levels{grid-template-columns:repeat(6,1fr)}}
+</style></head><body>
+<header><h1>Forex P/L</h1><div class="sub">Ручной учёт сигналов, общего баланса и парных перекрытий</div></header>
+<div class="summary">
+<div class="metric"><small>Фактический баланс</small><strong id="balance">$125.00</strong></div>
+<div class="metric"><small>Чистый результат</small><strong id="net">$0.00</strong></div>
+<div class="metric"><small>Основные сигналы в цикле</small><strong id="seq">0 / 20</strong></div>
+<div class="metric"><small>Неперекрытый убыток</small><strong id="openLoss">$0.00</strong></div>
+</div>
+<div class="grid2">
+<section class="panel"><h2>Расчёт на текущий день</h2>
+<div class="row"><div><label for="baseBalance">Баланс для расчёта, USD</label><input id="baseBalance" type="number" min="0.01" step="0.01" value="125"></div><div><label for="calcDate">Дата</label><input id="calcDate" type="date"></div></div>
+<div class="levels" id="levels"></div>
+<div class="notice">Проценты из исходной таблицы применяются к указанному балансу на начало дня. Сумма шести долей = 100%. Это расчётные суммы уровней, не гарантированный результат сделки.</div>
+<label for="dailyTarget">Ориентир 3% за день</label><input id="dailyTarget" readonly>
+<div class="buttonrow"><button class="secondary" id="setBalance">Установить баланс</button><button class="secondary" id="startDay">Новый расчётный день</button></div><div class="buttonrow"><button class="secondary" id="withdraw">Зафиксировать вывод $50</button><button class="secondary" id="showProjection">Показать расчётную модель</button></div><p class="hint" id="withdrawInfo"></p><div id="projection" class="hint" hidden></div>
+<p class="hint" id="dayInfo">День расчёта: 1</p>
 </section>
-<section class="panel"><h2>Результат по парам</h2><label for="filter">Показать</label><select id="filter"><option value="all">Все 20 пар</option></select><div id="pairlist" style="margin-top:12px"></div></section>
-<section class="panel"><h2>История</h2><div class="toolbar"><button class="secondary" id="export">Экспорт CSV</button><button class="secondary" id="clear">Очистить всё</button></div><div id="history" class="history"></div></section>
-<div class="foot">Данные хранятся на этом устройстве в браузере. Регулярно экспортируйте резервную копию CSV.</div>
+<section class="panel"><h2>Основной сигнал</h2>
+<label for="mainPair">Валютная пара с сигналом</label><select id="mainPair"></select>
+<div class="row"><div><label for="mainLevel">Уровень ставки (1–6)</label><select id="mainLevel"></select></div><div><label for="mainStake">Расчётная ставка, USD</label><input id="mainStake" readonly></div></div>
+<div class="row"><div><label for="mainResult">Результат</label><select id="mainResult"><option value="win">Прибыль</option><option value="loss">Убыток</option></select></div><div><label for="mainAmount">Фактический P/L, USD</label><input id="mainAmount" type="number" step="0.01" inputmode="decimal" placeholder="Например, 2.50"></div></div>
+<label for="mainNote">Комментарий (необязательно)</label><input id="mainNote" maxlength="140" placeholder="Сигнал / заметка">
+<button class="primary" id="saveMain">Зафиксировать основной сигнал</button>
+<p class="hint">Нет сигнала по паре — ничего не записывай: очередь не сдвигается. Каждая зафиксированная основная сделка занимает следующий номер в общем цикле 1–20 независимо от пары.</p>
+</section>
+</div>
+<section class="panel"><h2>Перекрытие по конкретной паре</h2>
+<div class="notice">Перекрытие ведётся отдельно по каждой паре. Прибыль перекрытия уменьшает открытый убыток только выбранной пары. Оно не занимает номер основной очереди и не возвращает пару на уровень 1.</div>
+<label for="coverPair">Пара с открытым убытком</label><select id="coverPair"></select>
+<div class="row"><div><label for="coverExposure">Открытый убыток этой пары</label><input id="coverExposure" readonly></div><div><label for="coverResult">Результат перекрытия</label><select id="coverResult"><option value="win">Прибыль</option><option value="loss">Убыток</option></select></div></div>
+<div class="row"><div><label for="coverAmount">Фактический P/L, USD</label><input id="coverAmount" type="number" step="0.01" inputmode="decimal" placeholder="Сумма результата"></div><div><label for="coverNote">Комментарий</label><input id="coverNote" maxlength="140" placeholder="Перекрытие / заметка"></div></div>
+<button class="primary" id="saveCover">Зафиксировать перекрытие</button><div id="coverStatus" class="hint"></div>
+</section>
+<section class="panel"><h2>Состояние 20 валютных пар</h2><label for="pairFilter">Фильтр</label><select id="pairFilter"><option value="all">Все пары</option></select><div id="pairList"></div></section>
+<section class="panel"><h2>История</h2><div class="toolbar"><button class="secondary" id="export">Экспорт CSV</button><button class="secondary" id="newCycle">Новый цикл 1–20</button><button class="secondary" id="clear">Очистить данные</button></div><div id="history"></div></section>
+<div class="foot">Данные сохраняются локально в браузере этого устройства. Экспортируй CSV для резервной копии. Приложение не подключено к брокеру и не получает сигналы автоматически.</div>
 <script>
 const PAIRS=["EUR/CHF","EUR/USD","EUR/JPY","EUR/GBP","EUR/CAD","EUR/AUD","GBP/CHF","GBP/USD","GBP/JPY","GBP/CAD","AUD/CHF","AUD/USD","AUD/JPY","AUD/CAD","CAD/CHF","CAD/JPY","USD/CHF","USD/JPY","USD/CAD","CHF/JPY"];
-const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n);
-const now=new Date();$("date").value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
-PAIRS.forEach(p=>{let o=document.createElement("option");o.value=p;o.textContent=p;$("pair").append(o);$("filter").append(o.cloneNode(true))});
-let trades=[];try{trades=JSON.parse(localStorage.getItem("forex_pair_pl")||"[]")}catch(e){trades=[]}
-function save(){localStorage.setItem("forex_pair_pl",JSON.stringify(trades));render()}
-function net(t){return (t.kind==="loss"?-1:1)*Number(t.amount)}
-function totals(){let map={};PAIRS.forEach(p=>map[p]=0);trades.forEach(t=>map[t.pair]=(map[t.pair]||0)+net(t));return map}
-function render(){let total=trades.reduce((s,t)=>s+net(t),0);$("total").textContent=money(total);$("total").className=total>=0?"positive":"negative";$("count").textContent=trades.length;
-let sums=totals(),f=$("filter").value,pairs=PAIRS.filter(p=>f==="all"||p===f);
-$("pairlist").innerHTML=pairs.map(p=>`<div class="pairrow"><div><div class="pair">${p}</div><small>${trades.filter(t=>t.pair===p).length} записей</small></div><div class="val ${sums[p]>=0?"positive":"negative"}">${money(sums[p])}</div></div>`).join("");
-let list=trades.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).filter(t=>f==="all"||t.pair===f);
-$("history").innerHTML=list.length?list.map(t=>`<div class="trade"><div class="tradehead"><span>${t.pair} · ${t.kind==="profit"?"Прибыль":"Убыток"}</span><span class="${net(t)>=0?"positive":"negative"}">${money(net(t))} <button class="del" aria-label="Удалить" data-id="${t.id}">×</button></span></div><div class="tradeinfo">${t.date}${t.note?` · ${esc(t.note)}`:""}</div></div>`).join(""):`<div class="empty">Пока нет записей. Добавьте первую сделку.</div>`}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-$("add").addEventListener("click",()=>{let amount=Number($("amount").value);if(!Number.isFinite(amount)||amount<=0){alert("Укажите сумму больше нуля.");return}if(!$("date").value){alert("Укажите дату.");return}
-trades.push({id:Date.now(),pair:$("pair").value,kind:$("kind").value,amount:Math.round(amount*100)/100,date:$("date").value,note:$("note").value.trim()});$("amount").value="";$("note").value="";save()});
-$("filter").addEventListener("change",render);
-$("history").addEventListener("click",e=>{let b=e.target.closest("[data-id]");if(!b)return;if(confirm("Удалить эту запись?")){trades=trades.filter(t=>t.id!==Number(b.dataset.id));save()}});
-$("clear").addEventListener("click",()=>{if(confirm("Удалить все записи? Это действие нельзя отменить.")){trades=[];save()}});
-$("export").addEventListener("click",()=>{let rows=[["Дата","Пара","Тип","Сумма USD","Результат USD","Комментарий"],...trades.map(t=>[t.date,t.pair,t.kind==="profit"?"Прибыль":"Убыток",t.amount,net(t).toFixed(2),t.note||""])];
-let csv="\ufeff"+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")).join("\r\n"),blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="forex_pl_"+$("date").value+".csv";a.click();URL.revokeObjectURL(url)});
-render();if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+const PCTS=[0.008,0.0177,0.0469,0.111,0.252,0.5644], LEVEL_LABELS=["0,8%","1,77%","4,69%","11,1%","25,2%","56,44%"];
+const KEY="forex_system_v2", OLDKEY="forex_pair_pl";const $=id=>document.getElementById(id);const money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(Number(n)||0);const round=n=>Math.round((Number(n)+Number.EPSILON)*100)/100;
+const localDate=()=>{let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+let state={balance:125,initialBalance:125,baseBalance:125,day:1,dayDate:localDate(),seq:0,cycle:1,events:[],withdrawn:0,profitSinceWithdrawal:0};
+try{let saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&typeof saved==="object")state={...state,...saved};else{let old=JSON.parse(localStorage.getItem(OLDKEY)||"[]");if(Array.isArray(old)&&old.length){state.events=old.map((t,i)=>({id:t.id||Date.now()+i,type:"legacy",pair:t.pair||PAIRS[0],date:t.date||localDate(),pl:(t.kind==="loss"?-1:1)*Number(t.amount||0),note:t.note||"Старая запись"}));state.balance=round(125+state.events.reduce((s,e)=>s+e.pl,0));state.baseBalance=state.balance;}}}catch(e){}
+if(!state.dayDate)state.dayDate=localDate();if(!Array.isArray(state.events))state.events=[];if(!Number.isFinite(Number(state.initialBalance)))state.initialBalance=125;if(!Number.isFinite(Number(state.withdrawn)))state.withdrawn=0;
+function persist(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function pairEvents(p){return state.events.filter(e=>e.pair===p)}
+function pairOpen(p){return round(pairEvents(p).reduce((s,e)=>s+(e.type==="main"&&e.pl<0?-e.pl: e.type==="cover"&&e.pl>0?-Math.min(e.pl,Math.max(0,s)): e.type==="cover"&&e.pl<0?-e.pl:0),0));}
+// Outstanding loss is calculated sequentially per pair: main losses and cover losses add; cover profits pay down that pair's oldest outstanding loss.
+function outstandingByPair(){let out=Object.fromEntries(PAIRS.map(p=>[p,0]));state.events.slice().sort((a,b)=>(a.time||0)-(b.time||0)).forEach(e=>{if(!out.hasOwnProperty(e.pair))return;if(e.type==="main"&&e.pl<0)out[e.pair]=round(out[e.pair]-e.pl);else if(e.type==="cover"&&e.pl<0)out[e.pair]=round(out[e.pair]-e.pl);else if(e.type==="cover"&&e.pl>0)out[e.pair]=round(Math.max(0,out[e.pair]-e.pl));});return out}
+function totalPL(){return round(state.events.reduce((s,e)=>s+Number(e.pl||0),0))}
+function calcLevels(){let b=Math.max(0,Number(state.baseBalance)||0);return PCTS.map(p=>round(b*p))}
+function fillSelects(){for(let id of ["mainPair","coverPair","pairFilter"]){let el=$(id);el.innerHTML=id==="pairFilter"?'<option value="all">Все пары</option>':'';PAIRS.forEach(p=>{let o=document.createElement("option");o.value=p;o.textContent=p;el.append(o)})}for(let i=1;i<=6;i++){let o=document.createElement("option");o.value=i;o.textContent=`${i} — ${LEVEL_LABELS[i-1]}`;$('mainLevel').append(o)}}
+function updateStake(){let idx=Math.max(0,Math.min(5,Number($("mainLevel").value||1)-1));$("mainStake").value=money(calcLevels()[idx]);}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){let pl=totalPL();$("balance").textContent=money(state.balance);$("net").textContent=money(pl);$("net").className=pl>=0?"positive":"negative";$("seq").textContent=`${state.seq} / 20`;let out=outstandingByPair(),open=round(Object.values(out).reduce((a,b)=>a+b,0));$("openLoss").textContent=money(open);$("openLoss").className=open>0?"warn":"positive";
+$("levels").innerHTML=calcLevels().map((v,i)=>`<div class="level"><b>Уровень ${i+1}</b><small>${LEVEL_LABELS[i]}</small><b>${money(v)}</b></div>`).join("");$("dailyTarget").value=money(round(Number(state.baseBalance)*0.03));let profitForWithdraw=round(Number(state.balance)-Number(state.initialBalance)+Number(state.withdrawn));let nextThreshold=(Math.floor(Math.max(0,profitForWithdraw)/150)+1)*150;$("withdrawInfo").textContent=`Прибыль с учётом уже выведенного: ${money(profitForWithdraw)} · следующий порог: ${money(nextThreshold)} (вывод $50 за каждые $150).`;$("withdraw").disabled=profitForWithdraw<150||Number(state.balance)<50;$("dayInfo").textContent=`Расчётный день: ${state.day} · дата: ${state.dayDate} · цикл: ${state.cycle}`;updateStake();
+let selected=$("coverPair").value||PAIRS[0];$("coverExposure").value=money(out[selected]||0);$("coverStatus").textContent=(out[selected]||0)>0?`Для ${selected} остаётся перекрыть ${money(out[selected])}.`:`По ${selected} открытого убытка нет.`;
+let filter=$("pairFilter").value;$("pairList").innerHTML=PAIRS.filter(p=>filter==="all"||p===filter).map(p=>{let ev=pairEvents(p),s=round(ev.reduce((a,e)=>a+e.pl,0)),o=out[p]||0;return `<div class="pairrow"><div><div class="pair">${p}</div><div class="meta">${ev.filter(e=>e.type==="main").length} основных · ${ev.filter(e=>e.type==="cover").length} перекрытий · открыто ${money(o)}</div></div><div class="right ${s>=0?'positive':'negative'}">${money(s)}</div></div>`}).join("");
+let list=state.events.slice().sort((a,b)=>(b.time||0)-(a.time||0));$("history").innerHTML=list.length?list.map(e=>`<div class="trade"><div class="tradehead"><span>${esc(e.pair)} · ${e.type==="main"?`Основной сигнал №${e.seq||"—"}`:e.type==="cover"?"Перекрытие":e.type==="withdrawal"?"Вывод средств":"Старая запись"}</span><span class="${e.pl>=0?'positive':'negative'}">${money(e.pl)} <button class="secondary smallbtn" data-del="${e.id}">Удалить</button></span></div><div class="meta">${esc(e.date)} · ${e.level?`уровень ${e.level} · ставка ${money(e.stake)} · `:""}${esc(e.note||"")}</div></div>`).join(""):`<div class="empty">Записей пока нет.</div>`}
+fillSelects();$("calcDate").value=state.dayDate;$('mainLevel').value="1";updateStake();render();
+$("mainLevel").addEventListener("change",updateStake);$("coverPair").addEventListener("change",render);$("pairFilter").addEventListener("change",render);
+$("setBalance").addEventListener("click",()=>{let b=Number($("baseBalance").value);if(!Number.isFinite(b)||b<=0){alert("Введите баланс больше нуля.");return}state.baseBalance=round(b);state.balance=round(b);state.initialBalance=round(b-totalPL());state.dayDate=$("calcDate").value||localDate();persist()});
+$("startDay").addEventListener("click",()=>{let d=$("calcDate").value||localDate();if(d===state.dayDate&&state.seq>0&&!confirm("Дата не изменилась. Начать новый расчётный день и сбросить очередь 1–20?"))return;state.day+=1;state.dayDate=d;state.baseBalance=round(state.balance);state.seq=0;persist()});
+$("saveMain").addEventListener("click",()=>{let raw=Number($("mainAmount").value),pair=$("mainPair").value,kind=$("mainResult").value;if(!Number.isFinite(raw)||raw<=0){alert("Укажите фактический результат сделки больше нуля.");return}if(state.seq>=20){if(!confirm("В цикле уже 20 основных сигналов. Начать следующий цикл с №1?"))return;state.seq=0;state.cycle+=1}let pl=round(kind==="loss"?-raw:raw),lvl=Number($("mainLevel").value),stake=calcLevels()[lvl-1];state.seq+=1;state.events.push({id:Date.now(),time:Date.now(),type:"main",pair,seq:state.seq,cycle:state.cycle,day:state.day,date:$("calcDate").value||localDate(),level:lvl,stake,pl,note:$('mainNote').value.trim()});state.balance=round(state.balance+pl);$("mainAmount").value="";$("mainNote").value="";persist()});
+$("saveCover").addEventListener("click",()=>{let pair=$("coverPair").value,raw=Number($("coverAmount").value),kind=$("coverResult").value;if(!Number.isFinite(raw)||raw<=0){alert("Укажите фактический результат перекрытия больше нуля.");return}let out=outstandingByPair()[pair]||0;if(out<=0&&kind==="win"){alert("У этой пары нет открытого убытка для перекрытия. Если это обычная прибыль, запишите её как основной сигнал.");return}let pl=round(kind==="loss"?-raw:raw);state.events.push({id:Date.now(),time:Date.now(),type:"cover",pair,date:$("calcDate").value||localDate(),pl,note:$('coverNote').value.trim()});state.balance=round(state.balance+pl);$("coverAmount").value="";$("coverNote").value="";persist()});
+$("history").addEventListener("click",e=>{let b=e.target.closest("[data-del]");if(!b)return;if(!confirm("Удалить запись? Баланс будет пересчитан по истории."))return;state.events=state.events.filter(x=>String(x.id)!==b.dataset.del);state.balance=round((Number(state.initialBalance)||125)+state.events.reduce((s,x)=>s+x.pl,0));state.withdrawn=round(state.events.filter(x=>x.type==="withdrawal").reduce((s,x)=>s-x.pl,0));persist()});
+$("withdraw").addEventListener("click",()=>{let prof=round(Number(state.balance)-Number(state.initialBalance)+Number(state.withdrawn));if(prof<150||Number(state.balance)<50){alert("Порог накопленной прибыли $150 ещё не достигнут или недостаточно средств для вывода.");return}state.events.push({id:Date.now(),time:Date.now(),type:"withdrawal",pair:"—",date:$("calcDate").value||localDate(),pl:-50,note:"Вывод по правилу $50 / $150"});state.balance=round(state.balance-50);state.withdrawn=round(Number(state.withdrawn)+50);persist()});
+$("showProjection").addEventListener("click",()=>{let box=$("projection");box.hidden=!box.hidden;if(!box.hidden){let b=Number(state.baseBalance)||0;box.innerHTML=`<b>Модель документа (не фактический результат)</b><br>Баланс на начало дня: ${money(b)}<br>3% дневной ориентир: ${money(round(b*0.03))}<br>Шесть долей: ${calcLevels().map((v,i)=>`${i+1}: ${money(v)}`).join(" · ")}<br>Сумма долей: ${money(calcLevels().reduce((a,v)=>a+v,0))}<br>Условия модели: старт $125; 3% в день; вывод $50 за каждые $150 накопленной прибыли. В приложении 3% не начисляются автоматически.`}});
+$("newCycle").addEventListener("click",()=>{if(confirm("Начать новый цикл основных сигналов с №1? Открытые перекрытия сохранятся.")){state.seq=0;state.cycle+=1;persist()}});
+$("clear").addEventListener("click",()=>{if(confirm("Удалить все записи и начать заново с балансом $125? Это нельзя отменить.")){state={balance:125,initialBalance:125,baseBalance:125,day:1,dayDate:localDate(),seq:0,cycle:1,events:[],withdrawn:0,profitSinceWithdrawal:0};persist()}});
+$("export").addEventListener("click",()=>{let rows=[["Дата","Тип","Пара","Цикл","Номер сигнала","Уровень","Расчётная ставка USD","Фактический P/L USD","Комментарий"],...state.events.map(e=>[e.date,e.type,e.pair,e.cycle||"",e.seq||"",e.level||"",e.stake||"",Number(e.pl||0).toFixed(2),e.note||""])];let csv="\ufeff"+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")).join("\r\n"),blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="forex_system_"+localDate()+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script></body></html>
